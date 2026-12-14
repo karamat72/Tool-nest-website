@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
@@ -71,20 +71,45 @@ export const HomePage: React.FC = () => {
   const { loginWithGooglePreview } = useApp();
   const navigate = useNavigate();
 
+  // Smooth, natural page scrolling (anchor jumps, keyboard, programmatic scrolls).
+  // Respects users who prefer reduced motion and restores the original value on unmount.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+    const root = document.documentElement;
+    const previous = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'smooth';
+    return () => {
+      root.style.scrollBehavior = previous;
+    };
+  }, []);
+
   const scrollCarousel = (dir: 'left' | 'right') => {
-    if (!carouselRef.current) return;
-    const offset = dir === 'left' ? -320 : 320;
-    carouselRef.current.scrollBy({ left: offset, behavior: 'smooth' });
+    const el = carouselRef.current;
+    if (!el) return;
+    // Scroll by exactly one card (+ gap) so snap points line up without a jerky correction.
+    const firstCard = el.firstElementChild as HTMLElement | null;
+    const gap = parseFloat(getComputedStyle(el).columnGap || '16') || 16;
+    const step = firstCard ? firstCard.offsetWidth + gap : 320;
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    el.scrollBy({ left: dir === 'left' ? -step : step, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   };
 
   return (
     <PublicLayout>
       {/* 1. Hero Section */}
-      <section className="bg-white dark:bg-slate-950 border-b border-slate-200/70 dark:border-slate-800/80">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-12 pb-14 text-center">
+      <section className="relative isolate overflow-hidden bg-gradient-to-br from-indigo-50 via-violet-50/70 to-teal-50/80 dark:from-indigo-950/60 dark:via-slate-950 dark:to-teal-950/40 border-b border-indigo-100 dark:border-slate-800/80">
+        {/* Subtle decorative gradient glows (purely visual, non-interactive) */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+          <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[720px] h-[360px] rounded-full bg-gradient-to-r from-indigo-300/30 via-purple-300/25 to-teal-200/25 dark:from-indigo-600/20 dark:via-purple-600/15 dark:to-teal-500/10 blur-3xl" />
+          <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-purple-200/30 dark:bg-purple-700/10 blur-3xl" />
+          <div className="absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-teal-200/30 dark:bg-teal-700/10 blur-3xl" />
+        </div>
+        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 pt-12 pb-14 text-center">
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight [text-wrap:balance]">
             Every tool you need.{' '}
-            <span className="text-[#4F46E5] dark:text-indigo-400">100% free.</span>
+            <span className="bg-gradient-to-r from-[#4F46E5] via-violet-600 to-indigo-500 dark:from-indigo-400 dark:via-violet-400 dark:to-indigo-300 bg-clip-text text-transparent">100% free.</span>
           </h1>
           <p className="mt-4 text-base sm:text-lg text-slate-500 dark:text-slate-400 max-w-xl mx-auto">
             Edit, convert and create with 100+ tools. Your files never leave your device.
@@ -202,7 +227,7 @@ export const HomePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => scrollCarousel('left')}
-                className="w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-50 cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
                 aria-label="Scroll left"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -210,7 +235,7 @@ export const HomePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => scrollCarousel('right')}
-                className="w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-50 cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
                 aria-label="Scroll right"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -220,7 +245,7 @@ export const HomePage: React.FC = () => {
 
           <div
             ref={carouselRef}
-            className="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory scroll-smooth"
+            className="flex gap-4 overflow-x-auto pt-1 pb-3 -mx-1 px-1 snap-x snap-mandatory scroll-smooth motion-reduce:scroll-auto overscroll-x-contain [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent] dark:[scrollbar-color:#334155_transparent] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [-webkit-overflow-scrolling:touch]"
           >
             {newTools.map((tool) => (
               <Link
@@ -394,7 +419,7 @@ export const HomePage: React.FC = () => {
                 await loginWithGooglePreview();
                 navigate('/account');
               }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 text-slate-800 dark:text-slate-100 text-sm font-semibold shadow-2xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm font-semibold shadow-2xs transition-colors cursor-pointer"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
                 <path
