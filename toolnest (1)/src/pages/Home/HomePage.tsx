@@ -99,12 +99,12 @@ export const HomePage: React.FC = () => {
   return (
     <PublicLayout>
       {/* 1. Hero Section */}
-      <section className="relative isolate overflow-hidden bg-gradient-to-br from-indigo-50 via-violet-50/70 to-teal-50/80 dark:from-indigo-950/60 dark:via-slate-950 dark:to-teal-950/40 border-b border-indigo-100 dark:border-slate-800/80">
-        {/* Subtle decorative gradient glows (purely visual, non-interactive) */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[720px] h-[360px] rounded-full bg-gradient-to-r from-indigo-300/30 via-purple-300/25 to-teal-200/25 dark:from-indigo-600/20 dark:via-purple-600/15 dark:to-teal-500/10 blur-3xl" />
-          <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-purple-200/30 dark:bg-purple-700/10 blur-3xl" />
-          <div className="absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-teal-200/30 dark:bg-teal-700/10 blur-3xl" />
+      <section className="relative isolate overflow-hidden bg-[#F5F5FA] dark:bg-slate-950 border-b border-slate-200/70 dark:border-slate-800/80">
+        {/* Soft decorative circles in the background (purely visual, non-interactive) */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 dark:hidden">
+          <div className="absolute -top-40 -left-24 w-[420px] h-[420px] rounded-full bg-[#F3E7EC]" />
+          <div className="absolute -top-32 -right-40 w-[520px] h-[520px] rounded-full bg-[#F4E9EE]" />
+          <div className="absolute -bottom-48 -left-40 w-[380px] h-[380px] rounded-full bg-[#F4EBEF]" />
         </div>
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 pt-12 pb-14 text-center">
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight [text-wrap:balance]">
