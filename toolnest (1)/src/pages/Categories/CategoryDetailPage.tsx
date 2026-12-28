@@ -47,6 +47,14 @@ export const CategoryDetailPage: React.FC = () => {
       question: `Is there any limit on ${category.name} usage?`,
       answer: `No. Every utility inside ${category.name} runs free without daily limits or registration walls.`,
     },
+{
+  question: `Do I need to create an account to use ${category.name}?`,
+  answer: 'No, you do not need to sign up or create an account. All tools are free to use instantly, just open the tool and start using it.'
+},
+{
+  question: `Can I use ${category.name} on mobile, tablet, and desktop?`,
+  answer: 'Yes, all tools work on modern browsers like Chrome, Edge, Firefox, and Safari on mobile, tablet, and desktop. No installation is needed.'
+},  
     {
       question: `How does client-side processing work for ${category.name}?`,
       answer:
